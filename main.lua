@@ -1,3 +1,4 @@
+if game.GameId ~= 9979684281 then return end -- Mechanic Legends only
 if not game:IsLoaded() then game.Loaded:Wait() end
 local G = getgenv()
 if G.MLH and G.MLH.Unload then pcall(G.MLH.Unload) end
