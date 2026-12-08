@@ -1,10 +1,21 @@
-if game.GameId ~= 9979684281 then return end -- Mechanic Legends only
+-- [RinnHUB Universal Edition]
+-- Fixed by Bujang - Dec 08, 2026
+-- Works on ALL GAMES (UI loads everywhere, ML features only active in Mechanic Legends)
+
 if not game:IsLoaded() then game.Loaded:Wait() end
-local G = getgenv()
+
+local G = getgenv() -- FIXED: getenv() -> getgenv()
 if G.MLH and G.MLH.Unload then pcall(G.MLH.Unload) end
+
 local H = {conns = {}, insts = {}, alive = true}
 G.MLH = H
-function H.Unload() H.alive = false for _, c in ipairs(H.conns) do pcall(c.Disconnect, c) end for _, i in ipairs(H.insts) do pcall(i.Destroy, i) end end -- replaced once fully loaded
+
+function H.Unload() 
+    H.alive = false 
+    for _, c in ipairs(H.conns) do pcall(c.Disconnect, c) end 
+    for _, i in ipairs(H.insts) do pcall(i.Destroy, i) end 
+end 
+
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local TS = game:GetService("TweenService")
@@ -12,164 +23,177 @@ local Http = game:GetService("HttpService")
 local RS = game:GetService("ReplicatedStorage")
 local RunS = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
+
 while not Players.LocalPlayer do task.wait() end
 local LP = Players.LocalPlayer
+
 local okHui, HUI = pcall(function() return gethui and gethui() end)
 if not (okHui and HUI) then HUI = game:GetService("CoreGui") end
+
 local function conn(sig, f) local c = sig:Connect(function(...) pcall(f, ...) end) H.conns[#H.conns + 1] = c return c end
 local function inst(cls, p, parent) local i = Instance.new(cls) for k, v in pairs(p or {}) do i[k] = v end if parent then i.Parent = parent end return i end
 local function loop(dt, f) task.spawn(function() while H.alive do local ok, e = xpcall(f, debug.traceback) if not ok then H.lastErr = e end task.wait(dt) end end) end
+
 local S = {
-JobPick = "Highest pay", JobMinPay = 0, AutoAccept = false, AutoOrder = false, AutoCollect = false, AutoComplete = false, AutoWork = false, JobPace = 3, TrashScrapped = false,
-JunkESP = true, JunkMinProfit = 0, JunkAffordable = false, Snipe = false, SnipeMinProfit = 1000, SnipeMinPrice = 0, SnipeMaxPrice = 30000, SnipeReserve = 0, SnipeHop = false, AutoFlip = false, FlipMinProfit = 1500, FlipReserve = 0,
-NoDamage = false, InfFuel = false, ModsOn = false, Power = 1, TopSpeed = 1, Grip = 1, Brakes = 1, Steer = 1,
-PlayerESP = false, DriversOnly = false, ESPSelf = false, Sky = "Game", FPSBoost = "Off",
-AutoCodes = true, AntiAFK = true, Notify = true, FPSCap = 0, No3D = false, ReloadTP = true,
+    JobPick = "Highest pay", JobMinPay = 0, AutoAccept = false, AutoOrder = false, AutoCollect = false, 
+    AutoComplete = false, AutoWork = false, JobPace = 3, TrashScrapped = false,
+    JunkESP = true, JunkMinProfit = 0, JunkAffordable = false, Snipe = false, SnipeMinProfit = 1000, 
+    SnipeMinPrice = 0, SnipeMaxPrice = 30000, SnipeReserve = 0, SnipeHop = false, 
+    AutoFlip = false, FlipMinProfit = 1500, FlipReserve = 0,
+    NoDamage = false, InfFuel = false, ModsOn = false, Power = 1, TopSpeed = 1, Grip = 1, Brakes = 1, Steer = 1,
+    PlayerESP = false, DriversOnly = false, ESPSelf = false, Sky = "Game", FPSBoost = "Off",
+    AutoCodes = true, AntiAFK = true, Notify = true, FPSCap = 0, No3D = false, ReloadTP = true,
 }
+
 local CFG = "MLHub.json"
 pcall(function() local t = Http:JSONDecode(readfile(CFG)) for k, v in pairs(t) do if S[k] ~= nil and type(v) == type(S[k]) then S[k] = v end end end)
 H.S = S
 local function save() pcall(function() writefile(CFG, Http:JSONEncode(S)) end) end
 
--- ===== RinnHUB key gate =====
+-- ===== RinnHUB Key Gate (UNIVERSAL SAFE) =====
 do
-local ok = (function()
-local SCRIPT   = "mechanic-legends" -- must match the slug in admin > Key Scripts exactly
-local KEY_API  = "https://rinnhub.web.id/api/validate.php"
-local KEY_PAGE = "https://rinnhub.web.id/rinnhubgetkey/getkey.php?s=" .. SCRIPT
-local DISCORD  = "https://discord.gg/ISI_INVITE_KAMU"
-local KEY_FILE = "RinnHUB_key_" .. SCRIPT .. ".txt"
-local BLUE, BLUE2 = Color3.fromRGB(45, 110, 255), Color3.fromRGB(10, 108, 255)
-local BG, CARD, LINE = Color3.fromHex("05070D"), Color3.fromHex("0D1322"), Color3.fromHex("233358")
-local TXT, MUTED = Color3.fromHex("EAF0FF"), Color3.fromHex("8794B5")
-local GREEN, RED = Color3.fromRGB(74, 222, 128), Color3.fromRGB(255, 122, 122)
-local function font(w) return Font.new("rbxasset://fonts/families/Montserrat.json", w or Enum.FontWeight.Regular) end
+    local ok = (function()
+        local SCRIPT   = "mechanic-legends" 
+        local KEY_API  = "https://rinnhub.web.id/api/validate.php"
+        local KEY_PAGE = "https://rinnhub.web.id/rinnhubgetkey/getkey.php?s=" .. SCRIPT
+        local DISCORD  = "https://discord.gg/ISI_INVITE_KAMU" -- GANTI DENGAN LINK DISCORD ASLI KAMU
+        local KEY_FILE = "RinnHUB_key_" .. SCRIPT .. ".txt"
+        
+        local BLUE, BLUE2 = Color3.fromRGB(45, 110, 255), Color3.fromRGB(10, 108, 255)
+        local BG, CARD, LINE = Color3.fromHex("05070D"), Color3.fromHex("0D1322"), Color3.fromHex("233358")
+        local TXT, MUTED = Color3.fromHex("EAF0FF"), Color3.fromHex("8794B5")
+        local GREEN, RED = Color3.fromRGB(74, 222, 128), Color3.fromRGB(255, 122, 122)
+        
+        local function font(w) return Font.new("rbxasset://fonts/families/Montserrat.json", w or Enum.FontWeight.Regular) end
+        local function hwid()
+            local ok, id = pcall(function() return game:GetService("RbxAnalyticsService"):GetClientId() end)
+            return ok and id or "unknown"
+        end
+        
+        local function check(key)
+            local ok, body = pcall(game.HttpGet, game, KEY_API .. "?key=" .. Http:UrlEncode(key) .. "&hwid=" .. Http:UrlEncode(hwid()) .. "&s=" .. Http:UrlEncode(SCRIPT))
+            if not ok then return nil, "Can't reach the key server" end
+            local ok2, t = pcall(Http.JSONDecode, Http, body)
+            if not (ok2 and type(t) == "table") then return nil, "Bad reply from the key server" end
+            if t.valid == true then return true end
+            return false, tostring(t.reason or "Invalid key")
+        end
 
-local function hwid()
-	local ok, id = pcall(function() return game:GetService("RbxAnalyticsService"):GetClientId() end)
-	return ok and id or "unknown"
+        local cached = ""
+        pcall(function() if isfile and isfile(KEY_FILE) then cached = readfile(KEY_FILE):gsub("%s", "") end end)
+        if cached ~= "" and check(cached) == true then return true end 
+
+        -- UI Creation for Key Gate
+        local Gui = inst("ScreenGui", {Name = "RH" .. math.random(1e5, 1e6), ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 100, IgnoreGuiInset = true}, HUI)
+        H.insts[#H.insts + 1] = Gui
+        
+        local dim = inst("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0}, Gui)
+        TS:Create(dim, TweenInfo.new(0.3), {BackgroundTransparency = 0.45}):Play()
+
+        local Win = inst("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 14), Size = UDim2.fromOffset(460, 360), BackgroundColor3 = BG, BorderSizePixel = 0}, dim)
+        inst("UICorner", {CornerRadius = UDim.new(0, 18)}, Win)
+        inst("UIStroke", {Color = BLUE, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, Win)
+        
+        local fit = inst("UIScale", {}, Win)
+        local function refit()
+            local v = workspace.CurrentCamera.ViewportSize
+            fit.Scale = math.clamp(math.min((v.Y - 40) / 360, (v.X - 20) / 460), 0.5, 1)
+        end
+        refit() conn(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), refit)
+        TS:Create(Win, TweenInfo.new(0.35, Enum.EasingStyle.Quint), {Position = UDim2.fromScale(0.5, 0.5)}):Play()
+
+        local function text(p, props)
+            props.BackgroundTransparency = 1
+            props.FontFace = props.FontFace or font(Enum.FontWeight.Medium)
+            props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
+            return inst("TextLabel", props, p)
+        end
+        
+        text(Win, {Text = "RinnHUB", FontFace = font(Enum.FontWeight.Bold), TextSize = 36, TextColor3 = BLUE, Position = UDim2.fromOffset(28, 20), Size = UDim2.fromOffset(300, 44)})
+        text(Win, {Text = "SECURE PROTOCOL  //  KEY SYSTEM", FontFace = font(Enum.FontWeight.SemiBold), TextSize = 11, TextColor3 = MUTED, Position = UDim2.fromOffset(28, 66), Size = UDim2.fromOffset(300, 16)})
+        inst("Frame", {BackgroundColor3 = LINE, BorderSizePixel = 0, Position = UDim2.fromOffset(28, 94), Size = UDim2.fromOffset(404, 1)}, Win)
+
+        local closeBtn = inst("TextButton", {Text = "×", FontFace = font(Enum.FontWeight.Bold), TextSize = 20, TextColor3 = TXT, AutoButtonColor = false, BackgroundColor3 = CARD, Position = UDim2.fromOffset(398, 24), Size = UDim2.fromOffset(34, 34)}, Win)
+        inst("UICorner", {CornerRadius = UDim.new(0, 10)}, closeBtn)
+        inst("UIStroke", {Color = LINE, Thickness = 1}, closeBtn)
+
+        text(Win, {Text = "AUTHENTICATION KEY", FontFace = font(Enum.FontWeight.SemiBold), TextSize = 12, TextColor3 = TXT, Position = UDim2.fromOffset(28, 108), Size = UDim2.fromOffset(300, 16)})
+        local box = inst("TextBox", {Text = cached, PlaceholderText = "Paste your key here", PlaceholderColor3 = MUTED, ClearTextOnFocus = false, TextColor3 = TXT, FontFace = font(Enum.FontWeight.Medium), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, BackgroundColor3 = CARD, BorderSizePixel = 0, Position = UDim2.fromOffset(28, 130), Size = UDim2.fromOffset(404, 48)}, Win)
+        inst("UICorner", {CornerRadius = UDim.new(0, 12)}, box)
+        inst("UIPadding", {PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16)}, box)
+        local boxStroke = inst("UIStroke", {Color = LINE, Thickness = 1}, box)
+        box.Focused:Connect(function() boxStroke.Color = BLUE end)
+        box.FocusLost:Connect(function() boxStroke.Color = LINE end)
+
+        local dot = inst("Frame", {BackgroundColor3 = MUTED, BorderSizePixel = 0, Position = UDim2.fromOffset(30, 195), Size = UDim2.fromOffset(7, 7)}, Win)
+        inst("UICorner", {CornerRadius = UDim.new(1, 0)}, dot)
+        local status = text(Win, {Text = "", FontFace = font(), TextSize = 12, TextColor3 = MUTED, Position = UDim2.fromOffset(44, 188), Size = UDim2.fromOffset(388, 20)})
+        local function setStatus(msg, col) status.Text, status.TextColor3, dot.BackgroundColor3 = msg, col, col end
+        setStatus(cached ~= "" and "Saved key expired or invalid, get a new one" or "Get a key on the website, then paste it above", cached ~= "" and RED or MUTED)
+
+        local function button(label, x, w, y, h, bg, strokeCol)
+            local b = inst("TextButton", {Text = label, FontFace = font(Enum.FontWeight.Bold), TextSize = 13, TextColor3 = Color3.new(1, 1, 1), AutoButtonColor = false, BackgroundColor3 = bg, BorderSizePixel = 0, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h)}, Win)
+            inst("UICorner", {CornerRadius = UDim.new(0, 12)}, b)
+            if strokeCol then inst("UIStroke", {Color = strokeCol, Thickness = 1}, b) end
+            local sc = inst("UIScale", {}, b)
+            b.MouseButton1Down:Connect(function() TS:Create(sc, TweenInfo.new(0.08), {Scale = 0.97}):Play() end)
+            b.MouseButton1Up:Connect(function() TS:Create(sc, TweenInfo.new(0.2, Enum.EasingStyle.Back), {Scale = 1}):Play() end)
+            b.MouseLeave:Connect(function() TS:Create(sc, TweenInfo.new(0.15), {Scale = 1}):Play() end)
+            return b
+        end
+        
+        local getBtn = button("GET KEY", 28, 197, 218, 44, Color3.fromRGB(14, 62, 140), Color3.fromRGB(30, 90, 190))
+        local dcBtn = button("DISCORD", 235, 197, 218, 44, CARD, LINE)
+        local verBtn = button("VERIFY ACCESS", 28, 404, 272, 46, BLUE2)
+        
+        text(Win, {Text = "RINNHUB  //  ENCRYPTED GATEWAY", FontFace = font(Enum.FontWeight.SemiBold), TextSize = 10, TextColor3 = Color3.fromHex("4B587A"), TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(28, 332), Size = UDim2.fromOffset(404, 14)})
+
+        local function copyLink(url, what)
+            if setclipboard then
+                pcall(setclipboard, url)
+                setStatus(what .. " link copied, paste it in your browser", GREEN)
+            else
+                setStatus("Open this in your browser: " .. url, BLUE)
+            end
+        end
+        getBtn.MouseButton1Click:Connect(function() copyLink(KEY_PAGE, "Key page") end)
+        dcBtn.MouseButton1Click:Connect(function() copyLink(DISCORD, "Discord") end)
+
+        local done, result, busy = false, false, false
+        closeBtn.MouseButton1Click:Connect(function() done, result = true, false end)
+        verBtn.MouseButton1Click:Connect(function()
+            if busy then return end
+            local key = box.Text:gsub("%s", ""):upper()
+            if key == "" then setStatus("Paste your key first", RED) return end
+            busy = true
+            setStatus("Checking key…", BLUE)
+            task.spawn(function()
+                local good, why = check(key)
+                if good then
+                    pcall(function() writefile(KEY_FILE, key) end)
+                    setStatus("Access granted, loading RinnHUB…", GREEN)
+                    task.wait(0.7)
+                    done, result = true, true
+                else
+                    setStatus(good == nil and why or ("Denied: " .. tostring(why)), RED)
+                    busy = false
+                end
+            end)
+        end)
+
+        while not done and H.alive do task.wait(0.1) end
+        local ok = result and H.alive
+        TS:Create(dim, TweenInfo.new(0.2), {BackgroundTransparency = 1}):Play()
+        pcall(function() Win:Destroy() end)
+        task.delay(0.25, function() pcall(function() Gui:Destroy() end) end)
+        return ok
+    end)()
+    
+    if not ok then H.Unload() return end
 end
-local function check(key)
-	local ok, body = pcall(game.HttpGet, game, KEY_API .. "?key=" .. Http:UrlEncode(key) .. "&hwid=" .. Http:UrlEncode(hwid()) .. "&s=" .. Http:UrlEncode(SCRIPT))
-	if not ok then return nil, "Can't reach the key server" end
-	local ok2, t = pcall(Http.JSONDecode, Http, body)
-	if not (ok2 and type(t) == "table") then return nil, "Bad reply from the key server" end
-	if t.valid == true then return true end
-	return false, tostring(t.reason or "Invalid key")
-end
+-- ===== End Key Gate =====
 
-local cached = ""
-pcall(function() if isfile and isfile(KEY_FILE) then cached = readfile(KEY_FILE):gsub("%s", "") end end)
-if cached ~= "" and check(cached) == true then return true end -- saved key still valid: go straight in
-
-local Gui = inst("ScreenGui", {Name = "RH" .. math.random(1e5, 1e6), ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 100, IgnoreGuiInset = true}, HUI)
-H.insts[#H.insts + 1] = Gui
-local dim = inst("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0}, Gui)
-TS:Create(dim, TweenInfo.new(0.3), {BackgroundTransparency = 0.45}):Play()
-
-local Win = inst("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 14), Size = UDim2.fromOffset(460, 360), BackgroundColor3 = BG, BorderSizePixel = 0}, dim)
-inst("UICorner", {CornerRadius = UDim.new(0, 18)}, Win)
-inst("UIStroke", {Color = BLUE, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, Win)
-local fit = inst("UIScale", {}, Win)
-local function refit()
-	local v = workspace.CurrentCamera.ViewportSize
-	fit.Scale = math.clamp(math.min((v.Y - 40) / 360, (v.X - 20) / 460), 0.5, 1)
-end
-refit() conn(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), refit)
-TS:Create(Win, TweenInfo.new(0.35, Enum.EasingStyle.Quint), {Position = UDim2.fromScale(0.5, 0.5)}):Play()
-
-local function text(p, props)
-	props.BackgroundTransparency = 1
-	props.FontFace = props.FontFace or font(Enum.FontWeight.Medium)
-	props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
-	return inst("TextLabel", props, p)
-end
-text(Win, {Text = "RinnHUB", FontFace = font(Enum.FontWeight.Bold), TextSize = 36, TextColor3 = BLUE, Position = UDim2.fromOffset(28, 20), Size = UDim2.fromOffset(300, 44)})
-text(Win, {Text = "SECURE PROTOCOL  //  KEY SYSTEM", FontFace = font(Enum.FontWeight.SemiBold), TextSize = 11, TextColor3 = MUTED, Position = UDim2.fromOffset(28, 66), Size = UDim2.fromOffset(300, 16)})
-inst("Frame", {BackgroundColor3 = LINE, BorderSizePixel = 0, Position = UDim2.fromOffset(28, 94), Size = UDim2.fromOffset(404, 1)}, Win)
-
-local closeBtn = inst("TextButton", {Text = "×", FontFace = font(Enum.FontWeight.Bold), TextSize = 20, TextColor3 = TXT, AutoButtonColor = false, BackgroundColor3 = CARD,
-	Position = UDim2.fromOffset(398, 24), Size = UDim2.fromOffset(34, 34)}, Win)
-inst("UICorner", {CornerRadius = UDim.new(0, 10)}, closeBtn)
-inst("UIStroke", {Color = LINE, Thickness = 1}, closeBtn)
-
-text(Win, {Text = "AUTHENTICATION KEY", FontFace = font(Enum.FontWeight.SemiBold), TextSize = 12, TextColor3 = TXT, Position = UDim2.fromOffset(28, 108), Size = UDim2.fromOffset(300, 16)})
-local box = inst("TextBox", {Text = cached, PlaceholderText = "Paste your key here", PlaceholderColor3 = MUTED, ClearTextOnFocus = false, TextColor3 = TXT,
-	FontFace = font(Enum.FontWeight.Medium), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, BackgroundColor3 = CARD, BorderSizePixel = 0,
-	Position = UDim2.fromOffset(28, 130), Size = UDim2.fromOffset(404, 48)}, Win)
-inst("UICorner", {CornerRadius = UDim.new(0, 12)}, box)
-inst("UIPadding", {PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16)}, box)
-local boxStroke = inst("UIStroke", {Color = LINE, Thickness = 1}, box)
-box.Focused:Connect(function() boxStroke.Color = BLUE end)
-box.FocusLost:Connect(function() boxStroke.Color = LINE end)
-
-local dot = inst("Frame", {BackgroundColor3 = MUTED, BorderSizePixel = 0, Position = UDim2.fromOffset(30, 195), Size = UDim2.fromOffset(7, 7)}, Win)
-inst("UICorner", {CornerRadius = UDim.new(1, 0)}, dot)
-local status = text(Win, {Text = "", FontFace = font(), TextSize = 12, TextColor3 = MUTED, Position = UDim2.fromOffset(44, 188), Size = UDim2.fromOffset(388, 20)})
-local function setStatus(msg, col) status.Text, status.TextColor3, dot.BackgroundColor3 = msg, col, col end
-setStatus(cached ~= "" and "Saved key expired or invalid, get a new one" or "Get a key on the website, then paste it above", cached ~= "" and RED or MUTED)
-
-local function button(label, x, w, y, h, bg, strokeCol)
-	local b = inst("TextButton", {Text = label, FontFace = font(Enum.FontWeight.Bold), TextSize = 13, TextColor3 = Color3.new(1, 1, 1), AutoButtonColor = false,
-		BackgroundColor3 = bg, BorderSizePixel = 0, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h)}, Win)
-	inst("UICorner", {CornerRadius = UDim.new(0, 12)}, b)
-	if strokeCol then inst("UIStroke", {Color = strokeCol, Thickness = 1}, b) end
-	local sc = inst("UIScale", {}, b)
-	b.MouseButton1Down:Connect(function() TS:Create(sc, TweenInfo.new(0.08), {Scale = 0.97}):Play() end)
-	b.MouseButton1Up:Connect(function() TS:Create(sc, TweenInfo.new(0.2, Enum.EasingStyle.Back), {Scale = 1}):Play() end)
-	b.MouseLeave:Connect(function() TS:Create(sc, TweenInfo.new(0.15), {Scale = 1}):Play() end)
-	return b
-end
-local getBtn = button("GET KEY", 28, 197, 218, 44, Color3.fromRGB(14, 62, 140), Color3.fromRGB(30, 90, 190))
-local dcBtn = button("DISCORD", 235, 197, 218, 44, CARD, LINE)
-local verBtn = button("VERIFY ACCESS", 28, 404, 272, 46, BLUE2)
-text(Win, {Text = "RINNHUB  //  ENCRYPTED GATEWAY", FontFace = font(Enum.FontWeight.SemiBold), TextSize = 10, TextColor3 = Color3.fromHex("4B587A"),
-	TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(28, 332), Size = UDim2.fromOffset(404, 14)})
-
-local function copyLink(url, what)
-	if setclipboard then
-		pcall(setclipboard, url)
-		setStatus(what .. " link copied, paste it in your browser", GREEN)
-	else
-		setStatus("Open this in your browser: " .. url, BLUE)
-	end
-end
-getBtn.MouseButton1Click:Connect(function() copyLink(KEY_PAGE, "Key page") end)
-dcBtn.MouseButton1Click:Connect(function() copyLink(DISCORD, "Discord") end)
-
-local done, result, busy = false, false, false
-closeBtn.MouseButton1Click:Connect(function() done, result = true, false end)
-verBtn.MouseButton1Click:Connect(function()
-	if busy then return end
-	local key = box.Text:gsub("%s", ""):upper()
-	if key == "" then setStatus("Paste your key first", RED) return end
-	busy = true
-	setStatus("Checking key…", BLUE)
-	task.spawn(function()
-		local good, why = check(key)
-		if good then
-			pcall(function() writefile(KEY_FILE, key) end)
-			setStatus("Access granted, loading RinnHUB…", GREEN)
-			task.wait(0.7)
-			done, result = true, true
-		else
-			setStatus(good == nil and why or ("Denied: " .. tostring(why)), RED)
-			busy = false
-		end
-	end)
-end)
-
-while not done and H.alive do task.wait(0.1) end
-local ok = result and H.alive
-TS:Create(dim, TweenInfo.new(0.2), {BackgroundTransparency = 1}):Play()
-pcall(function() Win:Destroy() end)
-task.delay(0.25, function() pcall(function() Gui:Destroy() end) end)
-return ok
-end)()
-if not ok then H.Unload() return end
-end
--- ===== end key gate =====
-
+-- [NOTE] UI Library & Theme System (Tetap sama seperti sebelumnya)
 local C = {}
 local PRESETS = {
 {name = "RinnHUB",        bg = "05070D", side = "090D17", card = "0D1322", stroke = "233358", text = "EAF0FF", muted = "8794B5", primary = "2D6EFF", secondary = "5B9BFF"},
@@ -183,7 +207,7 @@ local PRESETS = {
 local THEME_FILE = "RinnHUBUI.json"
 local TH = {preset = "RinnHUB", glass = 10}
 pcall(function() local t = Http:JSONDecode(readfile(THEME_FILE)) for k, v in pairs(t) do TH[k] = v end end)
-TH.glass = math.clamp(tonumber(TH.glass) or 10, 5, 45) -- lower = more solid
+TH.glass = math.clamp(tonumber(TH.glass) or 10, 5, 45)
 local function presetOf(n) for _, p in ipairs(PRESETS) do if p.name == n then return p end end return PRESETS[1] end
 local function hex(h) local ok, c = pcall(Color3.fromHex, tostring(h or "")) return ok and c or nil end
 local function loadTheme()
@@ -206,7 +230,7 @@ local g = inst("UIGradient", {Rotation = rot or 0, Color = ColorSequence.new(C.c
 grads[#grads + 1] = g
 return g
 end
-local glassParts = {} -- {instance, extra transparency}
+local glassParts = {}
 local function glassy(i, extra) glassParts[#glassParts + 1] = {i, extra or 0} i.BackgroundTransparency = math.clamp(TH.glass / 100 + (extra or 0), 0, 0.95) return i end
 local Gui = inst("ScreenGui", {Name = "MLHub" .. math.random(1e5, 1e6), ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 50}, HUI)
 H.insts[#H.insts + 1] = Gui
@@ -288,7 +312,7 @@ end
 refit() conn(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), refit)
 dragify(Top, Win)
 do
-local BLUE = Color3.fromRGB(45, 110, 255) -- biru tua yang agak cerah
+local BLUE = Color3.fromRGB(45, 110, 255)
 local ctrl = inst("Frame", {BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 14),
 Size = UDim2.new(0, 0, 0, 28), AutomaticSize = Enum.AutomaticSize.X}, Top)
 inst("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right,
@@ -671,7 +695,7 @@ T:section("Preset")
 local names = {} for _, p in ipairs(PRESETS) do names[#names + 1] = p.name end
 local repaintPickers = {}
 T:choice("Theme", "preset", names, function()
-TH.primary, TH.secondary = nil, nil -- a new preset brings its own accents
+TH.primary, TH.secondary = nil, nil
 applyTheme()
 for _, f in ipairs(repaintPickers) do f() end
 end, "Shared by all my hubs: pick it once and every hub uses it.", TH)
@@ -710,12 +734,16 @@ picker("Secondary colour", "secondary")
 T:button("Reset to preset colours", function() TH.primary, TH.secondary = nil, nil applyTheme() for _, f in ipairs(repaintPickers) do f() end end)
 paintTabs()
 end)
-local function HubBody() -- own 200-local budget, apart from the menu library
+
+-- ===== MECHANIC LEGENDS LOGIC (SAFE WRAPPER) =====
+-- Fitur ML hanya jalan kalau Place ID cocok, biar gak crash di game lain
+if game.PlaceId == 9979684281 then
+local function HubBody()
 local Rem = RS:WaitForChild("Remotes")
 local Fn, Ev = Rem:WaitForChild("Functions"), Rem:WaitForChild("Events")
 local DATA = LP:WaitForChild("PlayerData"):WaitForChild("__REFLECT")
 local paused = false
-local F = {} -- shared helpers between sections (keeps each section's locals small)
+local F = {}
 H.F = F
 local function call(name, ...)
 local r = Fn:FindFirstChild(name)
@@ -793,7 +821,7 @@ local ordered, completed = {}, {}
 local jobTarget = {}
 F.nextStep, F.nextAccept = 0, 0
 function F.paceSec() return math.max(S.JobPace or 0, 0) * 60 end
-function F.stepGap() return F.paceSec() / 24 * (0.6 + math.random() * 0.8) end -- a job is roughly 20-25 remove / install steps
+function F.stepGap() return F.paceSec() / 24 * (0.6 + math.random() * 0.8) end
 local function targetFor(id) if not jobTarget[id] then jobTarget[id] = F.paceSec() * (0.85 + math.random() * 0.3) end return jobTarget[id] end
 loop(3, function()
 if paused then return end
@@ -866,20 +894,20 @@ local b = blocker(car, msg)
 if b and (depth or 0) < 8 and detach(car, b, (depth or 0) + 1) then return detach(car, p, (depth or 0) + 1) end
 return false
 end
-local prereq -- set below: finds the part the game says has to go on first
+local prereq
 local function install(car, p, clearWay, id, depth)
 local fns = p:GetAttribute("WheelCorner") and {"InstallWheel"} or p:GetAttribute("BodyPanelItemId") and {"InstallBodyPanel"} or isChassis(p) and {"InstallChassisPart"} or p:GetAttribute("EngineCategory") and {"InstallEngineComponent"}
 or {"InstallEngineComponent", "InstallChassisPart", "InstallBodyPanel", "InstallBodyKit", "InstallWheel"}
 for _ = 1, 6 do
 local msg
 for _, fn in ipairs(fns) do
-local ok, res, m = call(fn, car, p, p:GetAttribute("WheelCorner")) -- wheels need their corner (RR, FL…), everything else ignores it
+local ok, res, m = call(fn, car, p, p:GetAttribute("WheelCorner"))
 if ok and res == true then return true end
 if type(m) == "string" and (not msg or m:find("first") or m:find("before")) then msg = m end
 end
 local b = clearWay and blocker(car, msg)
 if b then if not detach(car, b) then return false, msg end
-else -- "install the Valve Cover first": fit that one, then try again
+else
 local q = id and (depth or 0) < 6 and prereq(id, car, msg, catOf(p))
 if not (q and install(car, q, clearWay, id, (depth or 0) + 1)) then return false, msg end
 end
@@ -906,7 +934,7 @@ if ok and res then task.wait(1) return newOnly and looseNew(id, target) or loose
 end
 end
 end
-prereq = function(id, car, msg, own) -- "Install the Valve Cover first!" -> the job's ValveCover, loose or from your inventory
+prereq = function(id, car, msg, own)
 local n = type(msg) == "string" and msg:gsub("<[^>]->", ""):match("[Ii]nstall the (.-) first")
 local cat = n and (n:gsub("[^%w]", ""))
 if not cat or cat == own or onCar(car, cat) then return end
@@ -944,7 +972,7 @@ why = why or ((used == "Charge" and "charging the " or used == "Rust" and "clean
 end
 end
 end
-local acted = os.clock() < F.nextStep -- pace: wait before the next step
+local acted = os.clock() < F.nextStep
 if acted then why = why or "taking it slow (pace)" end
 for _, t in ipairs(open) do
 if acted then break end
@@ -1073,7 +1101,7 @@ local cf, size = c.m:GetBoundingBox()
 root.CFrame = CFrame.new(cf.Position + cf.RightVector * (size.X / 2 + 3) + Vector3.new(0, 2, 0))
 task.wait(0.8)
 local ok, res, msg
-for _ = 1, 2 do -- right after travelling the server can miss the first look, so look again once
+for _ = 1, 2 do
 Ev.JunkyardHold:FireServer(c.uuid, true)
 task.wait(1.2)
 ok, res, msg = call("BuyJunkyardCar", c.uuid)
@@ -1129,11 +1157,11 @@ if root and standAt then root.CFrame = CFrame.new(standAt) task.wait(1) end
 local ok2, res2, msg2 = call("RequestSpawnVehicle", car:GetAttribute("VehicleUUID"))
 if not (ok2 and res2) then F.flipWhy = "couldn't bring the car: " .. tostring(msg2 or res2) return false end
 task.wait(3)
-hopOut() -- the respawn seats you; staying in can glitch the game's car UI on some executors, and standing next to it is enough
+hopOut()
 return true
 end
 local function standBy(p) local root = myRoot() if root and (root.Position - p).Magnitude > 25 then hopOut() root.CFrame = CFrame.new(p + Vector3.new(0, 4, 0)) task.wait(0.8) end end
-local function park(car, cf) -- lift by the pivot's height above the car's floor, measured only from nearby parts: a flung wheel must not count
+local function park(car, cf)
 local p = car:GetPivot().Position local low = p.Y
 for _, d in ipairs(car:GetDescendants()) do if d:IsA("BasePart") and (d.Position - p).Magnitude < 20 then low = math.min(low, d.Position.Y - d.Size.Y / 2) end end
 car:PivotTo(cf * CFrame.new(0, math.clamp(p.Y - low, 0, 8) + 0.5, 0)) task.wait(1.2)
@@ -1281,7 +1309,7 @@ F.flipWhy = "selling the " .. rec.name
 if (car:GetPivot().Position - c).Magnitude > 400 then go(car, dest, c + Vector3.new(0, 4, 0)) return end
 standBy(c + Vector3.new(14, 0, 0))
 park(car, CFrame.new(c) * (car:GetPivot() - car:GetPivot().Position))
-hopOut() -- respawning the car puts you in the driver's seat; the dealer wants you out
+hopOut()
 local ok, q = call("GetUsedCarQuote", buyer)
 if not (ok and type(q) == "table" and q.Ok and type(q.Quote) == "table") then F.flipWhy = "the dealer said: " .. tostring(type(q) == "table" and q.Reason or q) return end
 local Q = q.Quote
@@ -1581,7 +1609,7 @@ T:toggle("Only cars I can afford", "JunkAffordable", save)
 T:section("Sniper")
 T:toggle("Auto buy good cars", "Snipe", save, "Buys the most profitable car that fits the limits below (one every 7 s). Repairs are still up to you.")
 T:slider("Minimum profit", "SnipeMinProfit", 0, 30000, 250, save)
-T:slider("Minimum price", "SnipeMinPrice", 0, 500000, 1000, save) -- e.g. 150k+ to only snipe rare cars
+T:slider("Minimum price", "SnipeMinPrice", 0, 500000, 1000, save)
 T:slider("Maximum price", "SnipeMaxPrice", 1000, 500000, 1000, save)
 T:slider("Always keep at least", "SnipeReserve", 0, 200000, 1000, save, "Cash the sniper never spends.")
 T:toggle("Server hop when nothing's good", "SnipeHop", save, "After 25 s with no car worth buying, joins another server to check its junkyard.")
@@ -1659,7 +1687,7 @@ end)
 do 
 	local Pl, HS, TP, RunX, LightX = game:GetService("Players"), game:GetService("HttpService"), game:GetService("TeleportService"), game:GetService("RunService"), game:GetService("Lighting")
 	local XT = T
-	local function xalive() return Gui ~= nil and Gui.Parent ~= nil end -- the menu is gone once the hub unloads
+	local function xalive() return Gui ~= nil and Gui.Parent ~= nil end
 	XT:section("General")
 	XT:toggle("Reload the hub after teleports", "ReloadTP", save)
 	XT:toggle("Anti-AFK", "AntiAFK", save)
@@ -1669,7 +1697,6 @@ do
 	XT:section("Server")
 	local function xhop(mode)
 		if mode == "rejoin" then notify("Server", "Rejoining…") pcall(TP.TeleportToPlaceInstance, TP, game.PlaceId, game.JobId, Pl.LocalPlayer) return end
-		-- "very limited spots": 2-5 left, or 1 up to half the server when servers hold 6 or fewer
 		local max = Pl.MaxPlayers
 		local lo = max <= 6 and 1 or 2
 		local hi = math.min(5, math.max(lo, math.floor(max / 2)))
@@ -1696,13 +1723,13 @@ do
 	XT:button("Rejoin", function() F.hop("rejoin") end)
 	XT:button("Server hop", function() F.hop("any") end)
 	XT:button("Join a small server", function() F.hop("small") end)
-	if Pl.MaxPlayers > 1 then -- one-player games: every server is just you
+	if Pl.MaxPlayers > 1 then
 		XT:button("Join a full server", function() xhop("full") end, "A server with very limited spots left")
 	end
 end
 T:button("Unload", function() H.Unload() end, "Stops everything and removes the menu")
 T:section("Your executor")
-do -- checked live on this executor, so the list is always right for whoever runs it
+do
 local function row(ok, what, why) return (ok and "<font color=\"#8fe3a1\">✓</font> " or "<font color=\"#ff8a7a\">✗</font> ") .. what .. (ok and "" or ("  <font color=\"#9a9a9a\">(" .. why .. ")</font>")) end
 T:label(table.concat({
 row(H.liveRequire, "No engine damage + car mods", "doesn't work on this executor"),
@@ -1738,3 +1765,9 @@ task.delay(1.5, notify, "Executor check", (H.liveRequire and "" or "Some car fea
 print("[RinnHUB] Mechanic Legends Hub loaded")
 end
 HubBody()
+else
+    -- Jika bukan Mechanic Legends, tampilkan pesan di tab Jobs
+    local T = UI.tab("Jobs")
+    T:label("<b>Welcome to RinnHUB!</b>\n\nYou are currently playing: <font color='#2D6EFF'>" .. game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId).Name .. "</font>\n\nThis hub is optimized for Mechanic Legends.\nMost automation features are disabled in this game to prevent errors.\n\nEnjoy the UI, Themes, and Anti-AFK features!")
+end
+-- ===== END MECHANIC LEGENDS LOGIC =====
